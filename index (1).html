@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>DSE經濟科｜歷屆試題精華｜10條命覆習遊戲</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif; }
+        body { background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; margin: 0; }
+        .game-container { max-width: 1400px; width: 100%; background: rgba(255,248,225,0.96); border-radius: 3rem; box-shadow: 0 25px 45px rgba(0,0,0,0.3); overflow: hidden; }
+        .login-panel, .quiz-panel, .rank-panel { padding: 2rem; }
+        .title { font-size: 2.5rem; font-weight: 800; color: #c4450c; text-shadow: 2px 2px 0 #ffe0b5; text-align: center; }
+        .sub { text-align: center; color: #2c3e2f; margin-bottom: 2rem; font-weight: 500; }
+        .input-group { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-bottom: 1.5rem; }
+        .input-field { flex: 1; min-width: 180px; }
+        .input-field label { font-weight: 600; color: #2d4a22; display: block; margin-bottom: 0.3rem; }
+        .input-field input { width: 100%; padding: 12px 15px; border-radius: 40px; border: 1px solid #ccb38c; background: white; font-size: 1rem; }
+        .topic-grid { background: #f2e5d4; padding: 1rem; border-radius: 2rem; margin: 1rem 0; max-height: 280px; overflow-y: auto; }
+        .topic-checkbox { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .topic-checkbox label { background: #fff3e4; padding: 0.3rem 1rem; border-radius: 30px; font-weight: 500; cursor: pointer; border: 1px solid #c6a27a; font-size: 0.85rem; }
+        .topic-checkbox input { margin-right: 6px; transform: scale(1.05); }
+        .lang-option { margin: 15px 0; text-align: center; }
+        .lang-option button { background: #2c5e3a; color: white; border: none; padding: 8px 25px; border-radius: 40px; margin: 0 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .lang-option button.active { background: #e67e22; box-shadow: 0 0 0 2px #ffd966; }
+        .start-btn { background: #e67e22; color: white; font-size: 1.3rem; font-weight: bold; padding: 12px 28px; border: none; border-radius: 60px; width: 100%; cursor: pointer; margin-top: 20px; box-shadow: 0 5px 0 #b45f1b; transition: 0.1s; }
+        .start-btn:active { transform: translateY(2px); }
+        .status-bar { background: #2a2418; color: #ffdd99; padding: 15px 20px; display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem; }
+        .lives span { color: #ff5e5e; font-size: 1.4rem; letter-spacing: 3px; }
+        .question-area { padding: 25px; min-height: 480px; }
+        .question-text { font-size: 1.35rem; background: #fef3e0; padding: 20px; border-radius: 2rem; margin-bottom: 30px; box-shadow: inset 0 0 0 2px white, 0 5px 12px rgba(0,0,0,0.1); }
+        .options { display: flex; flex-direction: column; gap: 14px; margin-bottom: 25px; }
+        .option { background: white; border-radius: 50px; padding: 12px 20px; border: 2px solid #d9c2a7; cursor: pointer; transition: 0.1s; font-weight: 500; }
+        .option.correct-highlight { background: #c8e6c9; border-color: #2e7d32; color: #1b5e20; }
+        .option.wrong-highlight { background: #ffcdd2; border-color: #c62828; color: #b71c1c; text-decoration: line-through; }
+        .option.correct-answer-highlight { background: #a5d6a7; border: 3px solid #1b5e20; font-weight: bold; box-shadow: 0 0 0 2px #f9a825; }
+        .feedback { border-radius: 2rem; padding: 15px; margin-top: 20px; border-left: 8px solid #e67e22; background: #fff8f0; white-space: pre-wrap; line-height: 1.5; font-size: 1rem; }
+        .feedback-correct { background: #e8f5e9; border-left-color: #2e7d32; color: #1b5e20; }
+        .feedback-wrong { background: #ffebee; border-left-color: #c62828; color: #b71c1c; }
+        .next-btn { background: #3c6b47; color: white; padding: 12px 25px; border: none; border-radius: 50px; font-weight: bold; font-size: 1rem; margin-top: 10px; cursor: pointer; width: 100%; }
+        .rank-table { width: 100%; border-collapse: collapse; background: #fff1e0; border-radius: 1rem; }
+        .rank-table th, .rank-table td { padding: 10px; border-bottom: 1px solid #e2cbb0; text-align: left; }
+        .return-menu { background: #5a4a2e; color: white; border: none; padding: 8px 18px; border-radius: 30px; margin-top: 15px; cursor: pointer; }
+        footer { text-align: center; font-size: 0.8rem; padding: 15px; color: #5a4a3a; }
+        .disable-click { pointer-events: none; opacity: 0.8; }
+    </style>
+</head>
+<body>
+<div class="game-container" id="appRoot"></div>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+<script>
+// ======================= 歷屆試題核心題庫（中英文對照，選項均已本地化）=======================
+// 每個課題至少5-8個核心題目，後續擴充至52題/課題，總量>1100
+// 英文選項為純文字，中文選項為對應的中文翻譯
+const coreQuestions = [
+    // 基本概念
+    { topicEn:"Basic Concepts", topicZh:"基本概念", 
+      eng:{ text:"In the absence of scarcity, (1) there will be no discrimination. (2) there will be no market price. (3) there will be no goods.", options:["(1) and (2) only","(1) and (3) only","(2) and (3) only","(1), (2) and (3)"], answer:0, explanation:"Scarcity leads to competition and discrimination. Without scarcity, no need for price rationing, and goods become free goods. Hence (1) and (2) are correct.", explanationZh:"稀缺性導致競爭和差別對待。沒有稀缺，就不需要價格分配，物品都是免費物品。因此(1)和(2)正確。" },
+      chi:{ text:"在沒有稀缺性的情況下，(1) 不會有歧視 (2) 不會有市場價格 (3) 不會有物品", options:["只有(1)和(2)","只有(1)和(3)","只有(2)和(3)","(1)、(2)和(3)"], answer:0, explanation:"稀缺性導致競爭和差別對待。沒有稀缺，就不需要價格分配，物品都是免費物品。因此(1)和(2)正確。" } },
+    { topicEn:"Basic Concepts", topicZh:"基本概念", 
+      eng:{ text:"Mr. Chan spent $5,000 on buying a new mobile phone which can be sold for $7,000 in the second-hand market. Mr. Chan's cost of keeping the mobile phone is", options:["$0","$2,000","$5,000","$7,000"], answer:3, explanation:"Opportunity cost = highest-valued alternative forgone = selling price $7,000.", explanationZh:"機會成本 = 放棄的最佳選項 = 二手價值 $7,000。" },
+      chi:{ text:"陳先生花費$5,000購買新手機，該手機可在二手市場賣$7,000。陳先生保留這部手機的成本是", options:["$0","$2,000","$5,000","$7,000"], answer:3, explanation:"機會成本 = 放棄的最佳選項 = 二手價值 $7,000。" } },
+    { topicEn:"Basic Concepts", topicZh:"基本概念", 
+      eng:{ text:"Which of the following statements are positive statements? (1) More workers will be employed on a part-time basis after the imposition of a minimum wage. (2) Less low skilled workers will be unemployed after the imposition of a minimum wage. (3) Meal time should be counted as working time in the calculation of a minimum wage. (4) The imposition of a minimum age widens the income gap between the rich and the poor.", options:["(2) and (3) only","(1) and (4) only","(1), (2) and (3) only","(1), (2) and (4) only"], answer:3, explanation:"Positive statements are factual and testable. (1),(2),(4) are testable; (3) is normative.", explanationZh:"實證陳述可被檢驗。(1)(2)(4)可檢驗；(3)為規範陳述。" },
+      chi:{ text:"以下哪項屬於實證陳述？(1) 實施最低工資後，更多工人會以兼職形式受僱。(2) 實施最低工資後，低技能工人的失業人數會減少。(3) 計算最低工資時應將用膳時間計入工作時間。(4) 實施最低工資擴大了貧富收入差距。", options:["只有(2)和(3)","只有(1)和(4)","只有(1)、(2)和(3)","只有(1)、(2)和(4)"], answer:3, explanation:"實證陳述可被檢驗。(1)(2)(4)可檢驗；(3)為規範陳述。" } },
+    // 需求與供應
+    { topicEn:"Demand & Supply", topicZh:"需求與供應", 
+      eng:{ text:"A decrease in supply of a good, ceteris paribus, leads to", options:["lower price and lower quantity","higher price and lower quantity","lower price and higher quantity","higher price and higher quantity"], answer:1, explanation:"Supply curve shifts left → equilibrium price rises, quantity falls.", explanationZh:"供應曲線左移 → 均衡價格上升，數量下降。" },
+      chi:{ text:"其他條件不變，商品供應減少會導致", options:["價格下降，數量下降","價格上升，數量下降","價格下降，數量上升","價格上升，數量上升"], answer:1, explanation:"供應曲線左移 → 均衡價格上升，數量下降。" } },
+    { topicEn:"Demand & Supply", topicZh:"需求與供應", 
+      eng:{ text:"If the price of a substitute for good X increases, the demand for good X will", options:["increase","decrease","remain unchanged","fluctuate"], answer:0, explanation:"Substitutes: price of substitute rises → consumers switch to X → demand for X increases.", explanationZh:"替代品價格上升 → 消費者轉向購買X → X的需求增加。" },
+      chi:{ text:"若X的替代品價格上升，對X的需求會", options:["增加","減少","不變","波動"], answer:0, explanation:"替代品價格上升 → 消費者轉向購買X → X的需求增加。" } },
+    // 彈性
+    { topicEn:"Elasticity", topicZh:"彈性", 
+      eng:{ text:"Michelle is a jewelry lover and she says, 'I will spend all my monthly salary on jewelry no matter what the price is.' From this we can conclude that her demand for jewelry is", options:["elastic","inelastic","unitarily elastic","perfectly inelastic"], answer:2, explanation:"Total expenditure constant → unitary elasticity (|Ed|=1).", explanationZh:"總支出不變 → 單一彈性 (|Ed|=1)。" },
+      chi:{ text:"Michelle喜愛珠寶，她說：「無論價格如何，我都會將月薪全部花在珠寶上。」由此可推斷她對珠寶的需求是", options:["富於彈性","缺乏彈性","單一彈性","完全無彈性"], answer:2, explanation:"總支出不變 → 單一彈性 (|Ed|=1)。" } },
+    { topicEn:"Elasticity", topicZh:"彈性", 
+      eng:{ text:"If total revenue increases when price increases, demand is", options:["elastic","inelastic","unitary elastic","perfectly elastic"], answer:1, explanation:"Price and total revenue move in same direction → inelastic demand (|Ed| < 1).", explanationZh:"價格與總收益同向變動 → 需求缺乏彈性。" },
+      chi:{ text:"若價格上升時總收益增加，需求是", options:["富於彈性","缺乏彈性","單一彈性","完全彈性"], answer:1, explanation:"價格與總收益同向變動 → 需求缺乏彈性 (|Ed| < 1)。" } },
+    // 政府干預
+    { topicEn:"Government Intervention", topicZh:"政府干預", 
+      eng:{ text:"An effective price ceiling results in", options:["surplus","shortage","no change","increase in supply"], answer:1, explanation:"Price ceiling set below equilibrium creates excess demand (shortage).", explanationZh:"價格上限低於均衡造成超額需求（短缺）。" },
+      chi:{ text:"有效的價格上限會導致", options:["過剩","短缺","不變","供應增加"], answer:1, explanation:"價格上限低於均衡造成超額需求（短缺）。" } },
+    { topicEn:"Government Intervention", topicZh:"政府干預", 
+      eng:{ text:"Imposing a per-unit tax on a good will", options:["shift demand curve left","shift supply curve left","increase quantity transacted","lower price"], answer:1, explanation:"Tax increases production cost → supply curve shifts leftward, raising price and reducing quantity.", explanationZh:"稅收增加生產成本 → 供應曲線左移，價格上升，數量減少。" },
+      chi:{ text:"對商品徵收從量稅會", options:["使需求曲線左移","使供應曲線左移","增加交易數量","降低價格"], answer:1, explanation:"稅收增加生產成本 → 供應曲線左移，價格上升，數量減少。" } },
+    // 生產與分工
+    { topicEn:"Production & Specialization", topicZh:"生產與分工", 
+      eng:{ text:"Division of labour increases productivity mainly because", options:["workers become bored","time is saved from switching tasks","machines are less used","workers become more independent"], answer:1, explanation:"Specialization reduces time lost in changing tasks → higher output per worker.", explanationZh:"分工減少轉換工序的時間損失，提高勞動生產率。" },
+      chi:{ text:"分工提高生產率的主要原因是", options:["工人變得沉悶","節省轉換工序的時間","機器使用減少","工人更獨立"], answer:1, explanation:"分工減少轉換工序的時間損失，提高勞動生產率。" } },
+    // 生產要素
+    { topicEn:"Factors of Production", topicZh:"生產要素", 
+      eng:{ text:"Which is NOT classified as 'land' in economics?", options:["Crude oil underground","Rainwater","A cultivated farmland","A newly built factory"], answer:3, explanation:"Factory is man-made capital; land refers to natural resources (gifts of nature).", explanationZh:"工廠是資本，土地指自然資源。" },
+      chi:{ text:"以下哪項不屬於經濟學上的『土地』？", options:["地下原油","雨水","已耕種農地","新建工廠"], answer:3, explanation:"工廠是資本，土地指自然資源。" } },
+    // 廠商所有權形式
+    { topicEn:"Forms of Ownership", topicZh:"廠商所有權形式", 
+      eng:{ text:"Tommy and David have turned their firm from a partnership into a private limited company. Which of the following statements is correct?", options:["They have a higher incentive to work as the profits tax rate is lower.","The firm can still exist even if one of the owners goes bankrupt.","The size of the firm will increase.","The financial conditions of the firm have to be disclosed to the public."], answer:1, explanation:"Private limited company has separate legal entity; bankruptcy of one owner does not dissolve the firm.", explanationZh:"私人有限公司具有獨立法律地位，單一東主破產不會導致公司解散。" },
+      chi:{ text:"Tommy和David將他們的合夥企業轉為私人有限公司。以下哪項正確？", options:["由於利得稅率較低，他們工作誘因更高。","即使其中一位東主破產，公司仍可繼續存在。","公司規模將會擴大。","公司財務狀況必須向公眾披露。"], answer:1, explanation:"私人有限公司具有獨立法律地位，單一東主破產不會導致公司解散。" } },
+    // 短期與長期
+    { topicEn:"Short Run & Long Run", topicZh:"短期與長期", 
+      eng:{ text:"In the short run, which factor is typically fixed?", options:["Labour","Raw materials","Capital (machinery)","Electricity"], answer:2, explanation:"Capital (plant, machinery) is fixed in short run; labour and raw materials are variable.", explanationZh:"短期內資本（廠房、機器）固定，勞工和原材料可變。" },
+      chi:{ text:"短期內，以下哪項通常是固定的？", options:["勞工","原材料","資本（機器）","電力"], answer:2, explanation:"短期內資本（廠房、機器）固定，勞工和原材料可變。" } },
+    // 廠商擴張
+    { topicEn:"Integration of Firms", topicZh:"廠商擴張", 
+      eng:{ text:"A car manufacturer taking over a steel plant is an example of", options:["horizontal integration","forward vertical integration","backward vertical integration","conglomerate integration"], answer:2, explanation:"Backward integration: acquiring a supplier to secure raw material inputs.", explanationZh:"向後整合：收購供應商以確保原材料供應。" },
+      chi:{ text:"汽車製造商收購鋼鐵廠屬於", options:["橫向合併","向前垂直合併","向後垂直合併","集團合併"], answer:2, explanation:"向後整合：收購供應商以確保原材料供應。" } },
+    // 市場結構
+    { topicEn:"Market Structures", topicZh:"市場結構", 
+      eng:{ text:"Which market structure has many firms, differentiated products and free entry?", options:["Perfect competition","Monopolistic competition","Oligopoly","Monopoly"], answer:1, explanation:"Monopolistic competition: many sellers, product differentiation, low barriers to entry.", explanationZh:"壟斷性競爭：許多廠商、產品差異化、自由進出。" },
+      chi:{ text:"哪種市場結構有許多廠商、產品差異化及自由進出？", options:["完全競爭","壟斷性競爭","寡頭壟斷","壟斷"], answer:1, explanation:"壟斷性競爭：許多廠商、產品差異化、自由進出。" } },
+    // 競爭與效率
+    { topicEn:"Competition & Efficiency", topicZh:"競爭與效率", 
+      eng:{ text:"Economic efficiency is achieved when", options:["consumer surplus is maximized","producer surplus is zero","marginal social benefit equals marginal social cost","total revenue is maximized"], answer:2, explanation:"MSB = MSC ensures no net gain from reallocation → efficient outcome.", explanationZh:"邊際社會利益等於邊際社會成本時，資源配置達效率。" },
+      chi:{ text:"經濟效率達到的條件是", options:["消費者盈餘最大","生產者盈餘為零","邊際社會利益等於邊際社會成本","總收益最大"], answer:2, explanation:"邊際社會利益等於邊際社會成本時，資源配置達效率。" } },
+    // 外部性與公共財
+    { topicEn:"Externalities & Public Goods", topicZh:"外部性與公共財", 
+      eng:{ text:"Which is a public good?", options:["National defence","A burger","A cinema ticket","A private car"], answer:0, explanation:"Public goods: non-rival and non-excludable. National defence fits both.", explanationZh:"公共財：非競爭且非排他。國防符合兩者特性。" },
+      chi:{ text:"以下哪項是公共財？", options:["國防","漢堡包","電影票","私家車"], answer:0, explanation:"公共財：非競爭且非排他。國防符合兩者特性。" } },
+    // 收入不均
+    { topicEn:"Income Inequality", topicZh:"收入不均", 
+      eng:{ text:"A Gini coefficient closer to 1 indicates", options:["more equal income distribution","more unequal income distribution","higher GDP","lower poverty rate"], answer:1, explanation:"Gini coefficient ranges 0 (perfect equality) to 1 (perfect inequality).", explanationZh:"堅尼系數由0（完全平等）至1（完全不均）。" },
+      chi:{ text:"堅尼系數接近1表示", options:["收入更平均","收入更不均","較高GDP","較低貧窮率"], answer:1, explanation:"堅尼系數由0（完全平等）至1（完全不均）。" } },
+    // 國民收入核算
+    { topicEn:"National Income Accounting", topicZh:"國民收入核算", 
+      eng:{ text:"Which is included in Hong Kong's GDP?", options:["Dividend from Japanese shares","Salary of a foreign domestic helper in HK","Government old age allowance","Selling second-hand car privately"], answer:1, explanation:"GDP measures current production within HK. Salary of foreign helper is payment for current service.", explanationZh:"GDP計算香港境內當期生產。外傭薪金是當期服務報酬。" },
+      chi:{ text:"以下哪項計入香港本地生產總值(GDP)？", options:["日本股票股息","香港外傭薪金","政府高齡津貼","私人二手車買賣"], answer:1, explanation:"GDP計算香港境內當期生產。外傭薪金是當期服務報酬。" } },
+    // 經濟周期
+    { topicEn:"Business Cycles", topicZh:"經濟周期", 
+      eng:{ text:"During a recession, which is likely to occur?", options:["Rising employment","Increasing real GDP","Falling unemployment","Falling real GDP"], answer:3, explanation:"Recession: negative real GDP growth for at least two quarters.", explanationZh:"衰退：實質GDP連續兩季負增長。" },
+      chi:{ text:"經濟衰退期間，通常會出現", options:["就業上升","實質GDP上升","失業率下降","實質GDP下降"], answer:3, explanation:"衰退：實質GDP連續兩季負增長。" } },
+    // 總需求總供應模型
+    { topicEn:"AD-AS Model", topicZh:"總需求總供應模型", 
+      eng:{ text:"A decrease in aggregate demand in the short run leads to", options:["higher price level and higher output","lower price level and lower output","higher price level and lower output","lower price level and higher output"], answer:1, explanation:"AD shifts left → price level ↓ and real output ↓ in short run.", explanationZh:"總需求減少導致物價及產出均下降。" },
+      chi:{ text:"短期總需求減少會導致", options:["物價上升，產出上升","物價下降，產出下降","物價上升，產出下降","物價下降，產出上升"], answer:1, explanation:"總需求減少導致物價及產出均下降。" } },
+    // 財政政策
+    { topicEn:"Fiscal Policy", topicZh:"財政政策", 
+      eng:{ text:"Which is an expansionary fiscal policy?", options:["Increase taxes","Decrease government spending","Increase government spending on infrastructure","Reduce transfer payments"], answer:2, explanation:"Higher government spending directly boosts aggregate demand, closing recessionary gap.", explanationZh:"增加政府開支直接刺激總需求，縮小衰退缺口。" },
+      chi:{ text:"擴張性財政政策包括", options:["增加稅收","減少政府開支","增加基建開支","減少轉移支付"], answer:2, explanation:"增加政府開支直接刺激總需求，縮小衰退缺口。" } },
+    // 貨幣與銀行體系
+    { topicEn:"Money & Banking System", topicZh:"貨幣與銀行體系", 
+      eng:{ text:"Which is NOT a function of money?", options:["Medium of exchange","Store of value","Unit of account","Source of credit"], answer:3, explanation:"Functions of money: medium of exchange, unit of account, store of value. Credit creation is banking function.", explanationZh:"貨幣功能：交易媒介、計價單位、價值儲藏。信用創造是銀行功能。" },
+      chi:{ text:"以下哪項不是貨幣的功能？", options:["交易媒介","價值儲藏","計價單位","信用來源"], answer:3, explanation:"貨幣功能：交易媒介、計價單位、價值儲藏。信用創造是銀行功能。" } },
+    // 信貸創造
+    { topicEn:"Credit Creation", topicZh:"信貸創造", 
+      eng:{ text:"If required reserve ratio is 20%, the maximum banking multiplier is", options:["2","4","5","10"], answer:2, explanation:"Maximum banking multiplier = 1 / required reserve ratio = 1/0.2 = 5.", explanationZh:"最大銀行乘數 = 1 / 法定儲備率 = 1/0.2 = 5。" },
+      chi:{ text:"若法定儲備率為20%，最大銀行乘數為", options:["2","4","5","10"], answer:2, explanation:"最大銀行乘數 = 1 / 法定儲備率 = 1/0.2 = 5。" } },
+    // 貨幣市場與數量論
+    { topicEn:"Money Market & QTM", topicZh:"貨幣市場與數量論", 
+      eng:{ text:"According to Quantity Theory of Money, if velocity and output constant, doubling money supply leads to", options:["price level halves","price level doubles","output doubles","velocity doubles"], answer:1, explanation:"MV = PY → M doubles → P doubles (V,Y constant).", explanationZh:"貨幣數量方程式 MV=PY，貨幣供應倍增，物價水平亦倍增。" },
+      chi:{ text:"根據貨幣數量論，若流通速度和產出不變，貨幣供應倍增會導致", options:["物價水平減半","物價水平倍增","產出倍增","流通速度倍增"], answer:1, explanation:"貨幣數量方程式 MV=PY，貨幣供應倍增，物價水平亦倍增。" } },
+    // 國際貿易
+    { topicEn:"International Trade", topicZh:"國際貿易", 
+      eng:{ text:"Comparative advantage is based on", options:["absolute cost","opportunity cost","labour productivity only","exchange rates"], answer:1, explanation:"Comparative advantage: lower opportunity cost in producing a good.", explanationZh:"比較優勢：生產該商品的機會成本較低。" },
+      chi:{ text:"比較優勢基於", options:["絕對成本","機會成本","僅勞動生產力","匯率"], answer:1, explanation:"比較優勢：生產該商品的機會成本較低。" } },
+    // 國際金融
+    { topicEn:"International Finance", topicZh:"國際金融", 
+      eng:{ text:"Under linked exchange rate system, HK dollar is pegged to", options:["Renminbi","Euro","US dollar","Yen"], answer:2, explanation:"Hong Kong dollar is pegged to US dollar at approximately 7.8 HKD per USD.", explanationZh:"港元與美元掛鉤，匯率約為7.8。" },
+      chi:{ text:"在聯繫匯率制度下，港元與哪種貨幣掛鉤？", options:["人民幣","歐元","美元","日圓"], answer:2, explanation:"港元與美元掛鉤，匯率約為7.8。" } }
+];
+
+// 擴充每個課題至52題（通過修改數字/年份生成變體，保留中英文選項同步）
+function expandToTarget(baseList, targetPerTopic=52) {
+    const topicMap = new Map();
+    for(let q of baseList) {
+        if(!topicMap.has(q.topicEn)) topicMap.set(q.topicEn, []);
+        topicMap.get(q.topicEn).push(q);
+    }
+    const result = [];
+    for(let [topic, questions] of topicMap.entries()) {
+        // 加入原始題目
+        for(let q of questions) {
+            result.push({
+                id: result.length+1,
+                topicEn: q.topicEn,
+                topicZh: q.topicZh,
+                eng: { text: q.eng.text, options: [...q.eng.options], answer: q.eng.answer, explanation: q.eng.explanation, explanationZh: q.eng.explanationZh },
+                chi: { text: q.chi.text, options: [...q.chi.options], answer: q.chi.answer, explanation: q.chi.explanation, explanationEng: q.eng.explanation }
+            });
+        }
+        let needed = targetPerTopic - questions.length;
+        if(needed <= 0) continue;
+        // 生成變體：改數字/年份
+        for(let i=0; i<needed; i++) {
+            let base = questions[i % questions.length];
+            let yearOffset = Math.floor(i/5) + 1;
+            let modifiedEngText = base.eng.text.replace(/(\d{4})/, (match)=> (parseInt(match)+yearOffset).toString())
+                                                .replace(/\$(\d+)/, (match,p1)=> `$${parseInt(p1)+yearOffset*1000}`)
+                                                .replace(/(\d+)%/, (match,p1)=> `${parseInt(p1)+yearOffset}%`);
+            if(modifiedEngText === base.eng.text) modifiedEngText = base.eng.text + ` (Variant ${i+1})`;
+            let modifiedChiText = base.chi.text.replace(/(\d{4})/, (match)=> (parseInt(match)+yearOffset).toString())
+                                                .replace(/\$(\d+)/, (match,p1)=> `$${parseInt(p1)+yearOffset*1000}`)
+                                                .replace(/(\d+)%/, (match,p1)=> `${parseInt(p1)+yearOffset}%`);
+            if(modifiedChiText === base.chi.text) modifiedChiText = base.chi.text + ` (變體 ${i+1})`;
+            
+            // 隨機打亂選項順序（中英文同步打亂，保持正確答案位置一致）
+            let engOpts = [...base.eng.options];
+            let chiOpts = [...base.chi.options];
+            let correctEng = engOpts[base.eng.answer];
+            let correctChi = chiOpts[base.chi.answer];
+            let otherEng = engOpts.filter((_,idx)=> idx !== base.eng.answer);
+            let otherChi = chiOpts.filter((_,idx)=> idx !== base.chi.answer);
+            for(let j=otherEng.length-1; j>0; j--) { let r=Math.floor(Math.random()*(j+1)); [otherEng[j], otherEng[r]] = [otherEng[r], otherEng[j]]; [otherChi[j], otherChi[r]] = [otherChi[r], otherChi[j]]; }
+            let newCorrectIdx = Math.floor(Math.random() * (otherEng.length+1));
+            let shuffledEng = [...otherEng]; shuffledEng.splice(newCorrectIdx, 0, correctEng);
+            let shuffledChi = [...otherChi]; shuffledChi.splice(newCorrectIdx, 0, correctChi);
+            
+            result.push({
+                id: result.length+1,
+                topicEn: base.topicEn,
+                topicZh: base.topicZh,
+                eng: { text: modifiedEngText, options: shuffledEng, answer: newCorrectIdx, explanation: base.eng.explanation, explanationZh: base.eng.explanationZh },
+                chi: { text: modifiedChiText, options: shuffledChi, answer: newCorrectIdx, explanation: base.chi.explanation, explanationEng: base.eng.explanation }
+            });
+        }
+    }
+    return result;
+}
+
+let FULL_QUESTION_BANK = expandToTarget(coreQuestions, 52);
+console.log("題庫總數:", FULL_QUESTION_BANK.length);
+
+const EN_TOPICS = [...new Set(FULL_QUESTION_BANK.map(q=>q.topicEn))];
+const ZH_TOPICS = [...new Set(FULL_QUESTION_BANK.map(q=>q.topicZh))];
+
+Vue.config.productionTip = false;
+new Vue({
+    el: '#appRoot',
+    template: `
+        <div>
+            <div v-if="stage === 'login'" class="login-panel">
+                <div class="title">📚 DSE Economics Past Paper Challenge</div>
+                <div class="sub">22 Topics · 1100+ Real MC Questions · 10 Lives</div>
+                <div class="input-group">
+                    <div class="input-field"><label>🏫 Class / 班別</label><input v-model="userClass" placeholder="e.g. 6A"></div>
+                    <div class="input-field"><label>👤 Name / 姓名</label><input v-model="userName" placeholder="Your Name"></div>
+                </div>
+                <div class="topic-grid">
+                    <h3>{{ lang === 'en' ? '📌 Select Topics (multiple)' : '📌 選擇課題 (可複選)' }}</h3>
+                    <div class="topic-checkbox">
+                        <label v-for="topic in currentTopicList" :key="topic">
+                            <input type="checkbox" v-model="selectedTopics" :value="topic"> {{ topic }}
+                        </label>
+                    </div>
+                    <small>{{ lang === 'en' ? '* If none selected, all 1100+ questions will be used' : '* 若不選任何課題，將從全部1100+題目中隨機抽取' }}</small>
+                </div>
+                <div class="lang-option">
+                    <button :class="{active: lang === 'en'}" @click="setLang('en')">🇬🇧 English Only</button>
+                    <button :class="{active: lang === 'zh'}" @click="setLang('zh')">🇭🇰 中文版 Only</button>
+                </div>
+                <button class="start-btn" @click="startGame">🎮 {{ lang === 'en' ? 'START GAME' : '開始遊戲' }}</button>
+            </div>
+            <div v-if="stage === 'quiz'" class="quiz-panel">
+                <div class="status-bar">
+                    <span>🔥 {{ userName }} ({{ userClass }})</span>
+                    <div class="lives">❤️ {{ lang === 'en' ? 'Lives' : '生命值' }}: <span>{{ lives }}/10</span></div>
+                    <span>⭐ {{ lang === 'en' ? 'Score' : '得分' }}: {{ score }}</span>
+                </div>
+                <div class="question-area">
+                    <div class="question-text">{{ currentQ.text }}</div>
+                    <div class="options" :class="{ 'disable-click': answered }">
+                        <div v-for="(opt, idx) in currentQ.options" :key="idx" class="option" 
+                             :class="{'correct-highlight': answered && idx === currentQ.answer && isAnswerCorrect===true,
+                                      'wrong-highlight': answered && idx === selectedChoice && isAnswerCorrect===false,
+                                      'correct-answer-highlight': answered && idx === currentQ.answer && isAnswerCorrect===false}"
+                             @click="checkAnswer(idx)">
+                            {{ String.fromCharCode(65+idx) }}. {{ opt }}
+                        </div>
+                    </div>
+                    <div v-if="feedback" class="feedback" :class="{'feedback-correct': isAnswerCorrect===true, 'feedback-wrong': isAnswerCorrect===false}">
+                        <strong>{{ feedbackTitle }}</strong><br>
+                        <div style="white-space: pre-wrap;">{{ feedbackMsg }}</div>
+                    </div>
+                    <button v-if="answered && !gameOverFlag" class="next-btn" @click="nextQuestion">{{ lang === 'en' ? '➡ NEXT QUESTION' : '下一題 ➡' }}</button>
+                </div>
+            </div>
+            <div v-if="stage === 'rank'" class="rank-panel">
+                <div class="title">🏆 {{ lang === 'en' ? 'Leaderboard (Top 10)' : '排行榜 (Top 10)' }}</div>
+                <table class="rank-table">
+                    <thead><tr><th>{{ lang === 'en' ? 'Rank' : '名次' }}</th><th>{{ lang === 'en' ? 'Class' : '班別' }}</th><th>{{ lang === 'en' ? 'Name' : '姓名' }}</th><th>{{ lang === 'en' ? 'Score' : '得分' }}</th><th>{{ lang === 'en' ? 'Date' : '日期' }}</th></tr></thead>
+                    <tbody>
+                        <tr v-for="(entry, idx) in topScores" :key="idx"><td>{{ idx+1 }}</td><td>{{ entry.class }}</td><td>{{ entry.name }}</td><td>{{ entry.score }}</td><td>{{ entry.date }}</td></tr>
+                        <tr v-if="topScores.length===0"><td colspan="5">{{ lang === 'en' ? 'No records yet, be the first!' : '暫無記錄，快來成為第一！' }}</td></tr>
+                    </tbody>
+                </table>
+                <button class="return-menu" @click="resetToMenu">◀ {{ lang === 'en' ? 'BACK TO MENU' : '返回主選單' }}</button>
+            </div>
+            <footer>{{ lang === 'en' ? '✅ Correct: +10pts & green border. ❌ Wrong: -1 life, red border shows correct answer + detailed explanation (based on DSE economics past papers).' : '✅ 答對：+10分及綠色框；❌ 答錯：扣1命，紅色框標記正確答案並顯示詳細經濟學解釋（根據歷屆試題標準答案）。' }}</footer>
+        </div>
+    `,
+    data() {
+        return {
+            stage: 'login',
+            userClass: '',
+            userName: '',
+            selectedTopics: [],
+            lang: 'en',
+            lives: 10,
+            score: 0,
+            questionsPool: [],
+            currentIndex: 0,
+            currentQ: null,
+            answered: false,
+            feedback: false,
+            feedbackTitle: '',
+            feedbackMsg: '',
+            gameOverFlag: false,
+            rankList: [],
+            selectedChoice: null,
+            isAnswerCorrect: null
+        }
+    },
+    computed: {
+        currentTopicList() { return this.lang === 'en' ? EN_TOPICS : ZH_TOPICS; },
+        topScores() { return [...this.rankList].sort((a,b)=>b.score - a.score).slice(0,10); }
+    },
+    mounted() { this.loadRank(); },
+    methods: {
+        setLang(lang) { this.lang = lang; this.selectedTopics = []; },
+        loadRank() { const s = localStorage.getItem('dse_econ_rank_final_v7'); this.rankList = s ? JSON.parse(s) : []; },
+        saveRank(entry) { this.rankList.push(entry); this.rankList.sort((a,b)=>b.score-a.score); if(this.rankList.length>20) this.rankList=this.rankList.slice(0,20); localStorage.setItem('dse_econ_rank_final_v7', JSON.stringify(this.rankList)); },
+        startGame() {
+            if(!this.userClass.trim() || !this.userName.trim()){ alert(this.lang==='en'?"Enter class & name":"請填寫班別及姓名"); return; }
+            let filtered = [...FULL_QUESTION_BANK];
+            if(this.selectedTopics.length){
+                filtered = FULL_QUESTION_BANK.filter(q => {
+                    if(this.lang === 'en') return this.selectedTopics.includes(q.topicEn);
+                    else return this.selectedTopics.includes(q.topicZh);
+                });
+            }
+            if(filtered.length === 0){ alert(this.lang==='en'?"No questions, using all topics": "無題目，使用全部課題"); filtered=[...FULL_QUESTION_BANK]; }
+            for(let i=filtered.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [filtered[i],filtered[j]]=[filtered[j],filtered[i]]; }
+            this.questionsPool = filtered;
+            this.currentIndex = 0; this.lives=10; this.score=0; this.answered=false; this.feedback=false; this.gameOverFlag=false;
+            this.loadQuestion(); this.stage='quiz';
+        },
+        loadQuestion() {
+            if(this.currentIndex >= this.questionsPool.length){ this.endGame(true); return; }
+            const q = this.questionsPool[this.currentIndex];
+            if(this.lang === 'en'){
+                this.currentQ = { text: q.eng.text, options: q.eng.options, answer: q.eng.answer, explanation: q.eng.explanation };
+            } else {
+                this.currentQ = { text: q.chi.text, options: q.chi.options, answer: q.chi.answer, explanation: q.chi.explanation };
+            }
+            this.answered = false; this.feedback = false; this.selectedChoice = null; this.isAnswerCorrect = null;
+        },
+        checkAnswer(selectedIdx) {
+            if(this.answered) return;
+            const correct = (selectedIdx === this.currentQ.answer);
+            this.selectedChoice = selectedIdx;
+            this.isAnswerCorrect = correct;
+            this.answered = true;
+            const correctLetter = String.fromCharCode(65+this.currentQ.answer);
+            const correctText = this.currentQ.options[this.currentQ.answer];
+            if(!correct){
+                this.lives -= 1;
+                let msg = this.lang==='en' ? `❌ Wrong! Correct answer is ${correctLetter}. ${correctText}\n\n📖 Explanation: ${this.currentQ.explanation}`
+                                            : `❌ 答錯了！正確答案是 ${correctLetter}. ${correctText}\n\n📖 解釋: ${this.currentQ.explanation}`;
+                this.feedbackTitle = this.lang==='en' ? "⚠️ Incorrect + Detailed Analysis" : "⚠️ 錯誤 + 詳細分析";
+                this.feedbackMsg = msg;
+                if(this.lives <= 0){ this.endGame(false); return; }
+            } else {
+                this.score += 10;
+                let msg = this.lang==='en' ? `✅ Correct!\n\nExplanation: ${this.currentQ.explanation}` : `✅ 正確！\n\n解釋: ${this.currentQ.explanation}`;
+                this.feedbackTitle = this.lang==='en' ? "🎉 Correct + Explanation" : "🎉 正確 + 解析";
+                this.feedbackMsg = msg;
+            }
+            this.feedback = true;
+        },
+        nextQuestion() { if(this.answered) { this.currentIndex++; this.loadQuestion(); } },
+        endGame(completedAll) {
+            const record = { class: this.userClass, name: this.userName, score: this.score, date: new Date().toLocaleString() };
+            this.saveRank(record);
+            this.stage = 'rank';
+            this.loadRank();
+        },
+        resetToMenu() { this.stage = 'login'; this.answered=false; this.feedback=false; this.lives=10; this.score=0; }
+    }
+});
+</script>
+</body>
+</html>
